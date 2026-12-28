@@ -1,0 +1,83 @@
+name: OIDC Claims Diagnostic
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: none
+  id-token: write
+
+jobs:
+  inspect-oidc-claims:
+    name: Inspect GitHub OIDC Claims
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+
+    steps:
+      - name: Request and decode OIDC claims
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          # Request a short-lived OIDC token from GitHub.
+          OIDC_RESPONSE=$(curl \
+            --fail \
+            --silent \
+            --show-error \
+            --get \
+            --data-urlencode "audience=sts.amazonaws.com" \
+            --header "Authorization: bearer ${ACTIONS_ID_TOKEN_REQUEST_TOKEN}" \
+            "${ACTIONS_ID_TOKEN_REQUEST_URL}")
+
+          OIDC_TOKEN=$(printf '%s' "$OIDC_RESPONSE" | jq -er '.value')
+
+          # Mask the token in case it is accidentally emitted later.
+          echo "::add-mask::$OIDC_TOKEN"
+
+          # Decode the JWT payload locally. Never print the token.
+          OIDC_TOKEN="$OIDC_TOKEN" python3 - <<'PY'
+          import base64
+          import json
+          import os
+
+          token = os.environ["OIDC_TOKEN"]
+          parts = token.split(".")
+
+          if len(parts) != 3:
+              raise SystemExit("ERROR: Unexpected JWT structure")
+
+          payload = parts[1]
+          payload += "=" * (-len(payload) % 4)
+
+          claims = json.loads(
+              base64.urlsafe_b64decode(payload).decode("utf-8")
+          )
+
+          allowed_claims = [
+              "iss",
+              "aud",
+              "sub",
+              "repository",
+              "repository_id",
+              "repository_owner",
+              "repository_owner_id",
+              "repository_visibility",
+              "ref",
+              "ref_type",
+              "workflow",
+              "workflow_ref",
+              "job_workflow_ref",
+              "environment",
+              "event_name",
+              "actor",
+              "exp",
+          ]
+
+          output = {
+              key: claims[key]
+              for key in allowed_claims
+              if key in claims
+          }
+
+          print(json.dumps(output, indent=2))
+          PY
