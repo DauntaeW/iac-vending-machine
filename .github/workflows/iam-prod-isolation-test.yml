@@ -1,0 +1,52 @@
+name: IAM Prod Isolation Test
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: none
+  id-token: write
+
+jobs:
+  test-prod-isolation:
+    runs-on: ubuntu-latest
+    environment: prod
+    timeout-minutes: 5
+
+    steps:
+      - name: Configure AWS credentials
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: arn:aws:iam::630013976794:role/IaCVendingMachineProdRole
+          aws-region: us-east-2
+
+      - name: Test Prod parameter access
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          echo "Testing Prod parameter access..."
+
+          aws ssm get-parameter \
+            --name /iac-vending-machine/prod/probe \
+            --query "Parameter.Value" \
+            --output text
+
+          echo "PASS: Prod role can access Prod parameter."
+
+      - name: Test Dev parameter denial
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          echo "Testing Dev parameter denial..."
+
+          if aws ssm get-parameter \
+            --name /iac-vending-machine/dev/probe \
+            --query "Parameter.Value" \
+            --output text; then
+            echo "FAIL: Prod role accessed Dev parameter."
+            exit 1
+          else
+            echo "PASS: Prod role cannot access Dev parameter."
+          fi
