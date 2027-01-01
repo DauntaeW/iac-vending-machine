@@ -3,9 +3,7 @@ name: IAM Prod Isolation Test
 on:
   workflow_dispatch:
 
-permissions:
-  contents: none
-  id-token: write
+permissions: {}
 
 jobs:
   test-prod-isolation:
@@ -13,9 +11,12 @@ jobs:
     environment: prod
     timeout-minutes: 5
 
+    permissions:
+      id-token: write
+
     steps:
       - name: Configure AWS credentials
-        uses: aws-actions/configure-aws-credentials@v4
+        uses: aws-actions/configure-aws-credentials@1368e44d581c565c6f945a0c2c5877c62ede1d97
         with:
           role-to-assume: arn:aws:iam::630013976794:role/IaCVendingMachineProdRole
           aws-region: us-east-2
@@ -34,6 +35,7 @@ jobs:
 
           echo "PASS: Prod role can access Prod parameter."
 
+
       - name: Test Dev parameter denial
         shell: bash
         run: |
@@ -41,12 +43,26 @@ jobs:
 
           echo "Testing Dev parameter denial..."
 
+          error_file="$(mktemp)"
+          trap 'rm -f "$error_file"' EXIT
+
           if aws ssm get-parameter \
             --name /iac-vending-machine/dev/probe \
             --query "Parameter.Value" \
-            --output text; then
+            --output text \
+            2>"$error_file"; then
             echo "FAIL: Prod role accessed Dev parameter."
             exit 1
           else
-            echo "PASS: Prod role cannot access Dev parameter."
+            aws_exit_code=$?
+            error_message="$(cat "$error_file")"
+
+            if grep -q "AccessDeniedException" <<< "$error_message"; then
+              echo "PASS: Prod role was explicitly denied access to Dev."
+            else
+              echo "ERROR: Expected AccessDeniedException."
+              echo "AWS CLI exit code: $aws_exit_code"
+              echo "$error_message"
+              exit 1
+            fi
           fi

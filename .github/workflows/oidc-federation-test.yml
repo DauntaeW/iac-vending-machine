@@ -4,15 +4,16 @@ name: OIDC Federation Test
 on:
   workflow_dispatch:
 
-permissions:
-  contents: none
-  id-token: write
+permissions: {}
 
 jobs:
   test-federation:
     name: Assume Temporary AWS Federation Role
     runs-on: ubuntu-latest
     timeout-minutes: 5
+
+    permissions:
+      id-token: write
 
     steps:
       - name: Configure AWS credentials through GitHub OIDC

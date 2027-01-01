@@ -3,9 +3,7 @@ name: OIDC Dev Environment Claims
 on:
   workflow_dispatch:
 
-permissions:
-  contents: none
-  id-token: write
+permissions: {}
 
 jobs:
   inspect-dev-claims:
@@ -13,6 +11,9 @@ jobs:
     runs-on: ubuntu-latest
     environment: dev
     timeout-minutes: 5
+
+    permissions:
+      id-token: write
 
     steps:
       - name: Inspect OIDC claims

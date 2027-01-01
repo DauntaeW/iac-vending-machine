@@ -3,15 +3,16 @@ name: OIDC Claims Diagnostic
 on:
   workflow_dispatch:
 
-permissions:
-  contents: none
-  id-token: write
+permissions: {}
 
 jobs:
   inspect-oidc-claims:
     name: Inspect GitHub OIDC Claims
     runs-on: ubuntu-latest
     timeout-minutes: 5
+
+    permissions:
+      id-token: write
 
     steps:
       - name: Request and decode OIDC claims
