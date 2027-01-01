@@ -1,8 +1,8 @@
 # IaC Vending Machine — Engineering Plan
 
-**Document status:** Phase 0 baseline and implementation roadmap  
-**Version:** 1.0  
-**Last updated:** 2026-12-31  
+**Document status:** Phase 0 baseline and implementation roadmap
+**Version:** 1.0
+**Last updated:** 2026-12-31
 **Purpose:** Define implementation phases, dependencies, measurable acceptance criteria, and evidence required for completion.
 
 ---

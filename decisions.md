@@ -1,8 +1,8 @@
 # IaC Vending Machine — Decision Log
 
-**Document status:** Living project record  
-**Version:** 1.0  
-**Last updated:** 2026-12-31  
+**Document status:** Living project record
+**Version:** 1.0
+**Last updated:** 2026-12-31
 **Maintenance rule:** Add a new entry or update an existing entry whenever a project decision is made, changed, or superseded. Do not silently overwrite the history.
 
 ---

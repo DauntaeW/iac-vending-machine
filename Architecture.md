@@ -1,9 +1,9 @@
 # IaC Vending Machine — Architecture
 
-**Document status:** Phase 0 design baseline  
-**Version:** 1.0  
-**Last updated:** 2026-12-31  
-**Scope:** Logical architecture, component ownership, trust boundaries, integration contracts, and operational design.  
+**Document status:** Phase 0 design baseline
+**Version:** 1.0
+**Last updated:** 2026-12-31
+**Scope:** Logical architecture, component ownership, trust boundaries, integration contracts, and operational design.
 **Decision history:** See [`decisions.md`](decisions.md).
 
 ---

@@ -1,9 +1,9 @@
 # IaC Vending Machine — Threat Model
 
-**Document status:** Phase 0 design baseline  
-**Version:** 1.0  
-**Last updated:** 2026-12-31  
-**Method:** STRIDE  
+**Document status:** Phase 0 design baseline
+**Version:** 1.0
+**Last updated:** 2026-12-31
+**Method:** STRIDE
 **Related documents:** [`Architecture.md`](Architecture.md), [`PLAN.md`](PLAN.md), [`decisions.md`](decisions.md)
 
 ---

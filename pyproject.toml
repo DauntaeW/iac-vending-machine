@@ -1,0 +1,29 @@
+[project]
+name = "iac-vending-machine"
+version = "0.1.0"
+description = "Governed self-service AWS infrastructure provisioning platform"
+requires-python = ">=3.12,<3.13"
+
+[dependency-groups]
+dev = [
+    "black",
+    "ruff",
+    "pytest",
+    "pre-commit>=4.7.0",
+]
+
+[tool.black]
+line-length = 88
+target-version = ["py312"]
+
+[tool.ruff]
+line-length = 88
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests/unit", "tests/integration"]
+python_files = ["test_*.py"]
+addopts = "-ra"
